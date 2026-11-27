@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Informasi &amp; Pemantauan Hutan Tapak</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Georgia', 'Times New Roman', 'serif'],
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    },
+                    colors: {
+                        arsip: '#e6e1d6',
+                        kapur: '#faf8f5',
+                        kertasTua: '#dfd9cc',
+                        garis: '#c8c2b4',
+                        cemara: '#243429',
+                        lumut: '#2f5233',
+                        lumutLatar: '#e4ece4',
+                        kayu: '#5c5346',
+                        oker: '#8a5a14',
+                        okerLatar: '#f3e7d3',
+                        terakota: '#7a231d',
+                        terakotaLatar: '#f3dcd9',
+                        tinta: '#1d241f',
+                        tintaRedup: '#575249',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #e6e1d6;
+            color: #1d241f;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        h1, h2, h3, .font-arsip {
+            font-family: 'Georgia', 'Times New Roman', serif;
+        }
+        .tab-btn {
+            border-bottom: 3px solid transparent;
+            border-radius: 2px 2px 0 0;
+        }
+        .tab-aktif {
+            border-bottom: 3px solid #243429;
+            background-color: #e6e1d6;
+            color: #243429;
+            font-weight: 600;
+        }
+        .tab-nonaktif {
+            color: #575249;
+        }
+        .tab-nonaktif:hover {
+            color: #243429;
+            background-color: #f2efe9;
+        }
+        table {
+            border-collapse: collapse;
+        }
+        th, td {
+            border-bottom: 1px solid #d5cfc2;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Baris Utilitas Atas -->
+    <div class="bg-cemara text-stone-100 text-xs border-b border-kayu">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-1.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <span class="inline-block w-2 h-2 bg-emerald-400"></span>
+                <span>Unit Pemantauan Tapak — Tutupan Hutan, Sensor Lingkungan &amp; Kesiapsiagaan Lapangan</span>
+            </div>
+            <div class="flex items-center gap-3 text-stone-200">
+                <span>Mode: <strong>Simulasi Operasional Tapak</strong></span>
+                <span class="hidden sm:inline">|</span>
+                <span id="jam-sistem" class="font-mono">--:--:-- WIB</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Kelembagaan / Sistem Non-Identitas -->
+    <header class="bg-kapur border-b border-garis">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <!-- Lambang SVG Pohon & Punggung Bukit -->
+                    <div class="w-12 h-12 rounded-[2px] border border-cemara bg-kertasTua flex items-center justify-center shrink-0">
+                        <svg class="w-7 h-7 text-cemara" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path d="M4 28 L13 16 L19 23 L25 13 L32 28" stroke-linecap="square" stroke-linejoin="miter"/>
+                            <path d="M18 6 C13 10 13 15 18 19 C23 15 23 10 18 6 Z" fill="#2f5233" fill-opacity="0.22"/>
+                            <path d="M18 6 L18 22"/>
+                            <line x1="3" y1="31" x2="33" y2="31"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-semibold uppercase tracking-widest text-kayu">Arsip &amp; Pemantauan Kawasan Hutan</p>
+                        <h1 class="text-lg sm:text-2xl font-bold text-cemara tracking-tight leading-snug">
+                            SISTEM INFORMASI &amp; PEMANTAUAN HUTAN TAPAK
+                        </h1>
+                        <p class="text-xs sm:text-sm text-tintaRedup mt-0.5">
+                            Integrasi Pemantauan Tutupan, Sensor Mikro, Verifikasi MPA &amp; Edukasi Pencegahan Deforestasi dan Karhutla
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Kotak Status Kawasan -->
+                <div class="bg-arsip border border-garis rounded-[2px] px-3.5 py-2.5 text-xs shrink-0">
+                    <div class="text-tintaRedup">Status Operasional Kawasan</div>
+                    <div class="mt-0.5">
+                        <span id="status-kawasan-utama" class="font-bold text-lumut text-sm">TERKENDALI (NORMAL)</span>
+                    </div>
+                    <div id="substatus-kawasan" class="text-[11px] text-tintaRedup mt-0.5">Satelit Tutupan &amp; 5 Pos Sensor Aktif</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bilah Skenario Simulasi -->
+        <div class="bg-arsip border-t border-garis">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-col md:flex-row md:items-center md:justify-between gap-2 text-xs">
+                <div class="flex items-start sm:items-center gap-2 text-tinta">
+                    <span class="px-2 py-0.5 bg-cemara text-white font-semibold rounded-[2px] text-[11px] shrink-0">LOG SISTEM</span>
+                    <span id="pesan-log-utama">Pemantauan tutupan hutan dan kelembapan tanah/gambut dalam kondisi normal. Setiap peringatan diteruskan ke verifikasi lapangan sebelum penetapan tindakan.</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <span class="text-tintaRedup mr-1">Uji Skenario:</span>
+                    <button type="button" onclick="terapkanSkenario('normal')" class="px-2.5 py-1 rounded-[2px] border border-garis bg-kapur hover:bg-lumutLatar text-tinta font-medium cursor-pointer">
+                        Kondisi Normal
+                    </button>
+                    <button type="button" onclick="terapkanSkenario('kering')" class="px-2.5 py-1 rounded-[2px] border border-oker/60 bg-okerLatar hover:bg-amber-200/70 text-oker font-medium cursor-pointer">
+                        Kekeringan Ekstrem
+                    </button>
+                    <button type="button" onclick="terapkanSkenario('asap')" class="px-2.5 py-1 rounded-[2px] border border-terakota/60 bg-terakotaLatar hover:bg-red-200/70 text-terakota font-medium cursor-pointer">
+                        Deteksi Asap &amp; Titik Panas
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigasi 4 Bagian Inti -->
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex overflow-x-auto border-t border-garis" aria-label="Bagian Utama Sistem">
+            <button type="button" id="btn-bagian-1" onclick="bukaBagian('bagian-1')" class="tab-btn tab-aktif px-4 py-3 text-xs sm:text-sm whitespace-nowrap cursor-pointer">
+                1. Pemantauan Makro &amp; Sensor Mikro
+            </button>
+            <button type="button" id="btn-bagian-2" onclick="bukaBagian('bagian-2')" class="tab-btn tab-nonaktif px-4 py-3 text-xs sm:text-sm whitespace-nowrap flex items-center gap-2 cursor-pointer">
+                <span>2. Protokol Respons &amp; Log Verifikasi MPA</span>
+                <span id="badge-antrean" class="px-1.5 py-0.5 text-[11px] font-semibold rounded-[2px] bg-okerLatar text-oker border border-oker/40">2</span>
+            </button>
+            <button type="button" id="btn-bagian-3" onclick="bukaBagian('bagian-3')" class="tab-btn tab-nonaktif px-4 py-3 text-xs sm:text-sm whitespace-nowrap cursor-pointer">
+                3. Edukasi &amp; Kalkulator Risiko
+            </button>
+            <button type="button" id="btn-bagian-4" onclick="bukaBagian('bagian-4')" class="tab-btn tab-nonaktif px-4 py-3 text-xs sm:text-sm whitespace-nowrap cursor-pointer">
+                4. Rekap Periodik &amp; Keterbatasan Sistem
+            </button>
+        </nav>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- =================================================================== -->
+        <!-- BAGIAN 1: PEMANTAUAN MAKRO & SENSOR MIKRO                           -->
+        <!-- =================================================================== -->
+        <section id="bagian-1" class="space-y-6">
+
+            <!-- Ringkasan Indikator -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-kapur border border-garis rounded-[2px] p-4">
+                    <div class="text-xs text-tintaRedup">Tutupan Hutan Terpantau (Makro)</div>
+                    <div id="kpi-tutupan" class="text-xl font-bold text-cemara mt-1">14.820 Ha</div>
+                    <div id="kpi-tutupan-ket" class="text-xs text-lumut mt-1">Anomali bukaan: 0 titik baru</div>
+                </div>
+                <div class="bg-kapur border border-garis rounded-[2px] p-4">
+                    <div class="text-xs text-tintaRedup">Rerata Kelembapan Tanah / Gambut</div>
+                    <div id="kpi-lembap" class="text-xl font-bold text-lumut mt-1">64,2%</div>
+                    <div class="text-xs text-tintaRedup mt-1">Ambang rawan kering: &lt; 40%</div>
+                </div>
+                <div class="bg-kapur border border-garis rounded-[2px] p-4">
+                    <div class="text-xs text-tintaRedup">Suhu &amp; Indeks Asap Tertinggi</div>
+                    <div id="kpi-suhu-asap" class="text-xl font-bold text-tinta mt-1">30,2 °C • 21 µg/m³</div>
+                    <div class="text-xs text-tintaRedup mt-1">Pemantauan sensor tapak</div>
+                </div>
+                <div class="bg-kapur border border-garis rounded-[2px] p-4">
+                    <div class="text-xs text-tintaRedup">Indikasi Titik Panas &amp; Pos Aktif</div>
+                    <div id="kpi-hotspot" class="text-xl font-bold text-cemara mt-1">0 Titik • 5/5 Pos</div>
+                    <div class="text-xs text-tintaRedup mt-1">Koneksi telemetri berjalan</div>
+                </div>
+            </div>
+
+            <!-- Peta SVG Interaktif + Rincian Pos Sensor -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 bg-kapur border border-garis rounded-[2px] overflow-hidden">
+                    <div class="px-4 py-2.5 bg-kertasTua border-b border-garis flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span class="font-semibold text-cemara">Peta Blok Hutan, Lahan Gambut &amp; Pos Sensor (POS-01 s.d. POS-05)</span>
+                        <div class="flex items-center gap-3">
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 bg-lumut inline-block"></span> Aman</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 bg-oker inline-block"></span> Waspada</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 bg-terakota inline-block"></span> Indikasi Asap</span>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-arsip/50">
+                        <svg viewBox="0 0 680 410" class="w-full h-auto border border-garis rounded-[2px] bg-[#f2efe7]" role="img" aria-label="Peta interaktif blok hutan, lahan gambut, dan pos sensor">
+                            <defs>
+                                <pattern id="gridArsip" width="40" height="40" patternUnits="userSpaceOnUse">
+                                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#cdc7b8" stroke-width="0.6" stroke-dasharray="2,2"/>
+                                </pattern>
+                                <pattern id="arsirGambut" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+                                    <line x1="0" y1="0" x2="0" y2="9" stroke="#5c5346" stroke-width="0.85" opacity="0.28"/>
+                                </pattern>
+                            </defs>
+
+                            <rect width="680" height="410" fill="#f3f0e8"/>
+                            <rect width="680" height="410" fill="url(#gridArsip)"/>
+
+                            <!-- Blok Hutan Lindung (Utara) -->
+                            <path id="svg-blok-utara" d="M 95,36 Q 290,20 482,46 L 452,148 Q 280,138 118,156 Z" fill="#d4e0d5" stroke="#243429" stroke-width="1.5"/>
+                            <text x="278" y="80" font-size="11" font-weight="600" fill="#243429" text-anchor="middle">BLOK HUTAN LINDUNG (UTARA)</text>
+
+                            <!-- Blok Gambut Rawan Kering (Timur) -->
+                            <path id="svg-blok-timur" d="M 452,148 L 622,122 Q 642,228 602,315 L 440,286 Z" fill="#e2dfd3" stroke="#5c5346" stroke-width="1.5"/>
+                            <path d="M 452,148 L 622,122 Q 642,228 602,315 L 440,286 Z" fill="url(#arsirGambut)"/>
+                            <text x="534" y="176" font-size="10.5" font-weight="600" fill="#463f35" text-anchor="middle">BLOK GAMBUT</text>
+                            <text x="534" y="190" font-size="10" fill="#5c5346" text-anchor="middle">RAWAN KERING</text>
+
+                            <!-- Zona Penyangga & Batas Lahan (Selatan) -->
+                            <path id="svg-blok-selatan" d="M 158,280 L 440,286 L 532,374 L 138,370 Z" fill="#e8e2d5" stroke="#5c5346" stroke-width="1.5" stroke-dasharray="5,3"/>
+                            <text x="328" y="348" font-size="10.5" font-weight="600" fill="#463f35" text-anchor="middle">ZONA PENYANGGA &amp; BATAS LAHAN GARAPAN</text>
+
+                            <!-- Sempadan Sungai (Barat) -->
+                            <path id="svg-blok-barat" d="M 48,122 L 118,156 L 158,280 L 65,302 Z" fill="#d7e2dc" stroke="#2f5233" stroke-width="1.2"/>
+                            <path d="M 80,16 C 96,92 74,160 100,226 C 120,276 92,338 108,398" fill="none" stroke="#476c82" stroke-width="4.5" opacity="0.55"/>
+                            <text x="34" y="230" font-size="9.5" font-weight="600" fill="#355263" transform="rotate(-82 34,230)">ALIRAN SUNGAI</text>
+
+                            <!-- Jalur Patroli MPA -->
+                            <path d="M 100,215 L 312,210 L 540,225 M 312,210 L 296,102 M 312,210 L 330,315" fill="none" stroke="#5c5346" stroke-width="1.2" stroke-dasharray="4,3"/>
+
+                            <text x="12" y="16" font-size="9.5" font-family="monospace" fill="#575249">PETA SKEMATIK TAPAK • SEKTOR PEMANTAUAN</text>
+
+                            <!-- Layer Pos Sensor -->
+                            <g id="svg-layer-pos"></g>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Panel Rincian Pos Terpilih -->
+                <div class="lg:col-span-5 bg-kapur border border-garis rounded-[2px] p-5 flex flex-col justify-between space-y-4">
+                    <div class="space-y-4">
+                        <div class="flex items-start justify-between gap-2 border-b border-garis pb-3">
+                            <div>
+                                <span id="detail-kode" class="text-xs font-mono font-bold text-kayu">POS-02</span>
+                                <h2 id="detail-nama" class="text-lg font-bold text-cemara">Pos Timur — Blok Gambut</h2>
+                                <p id="detail-tipe" class="text-xs text-tintaRedup">Lahan Gambut Sekunder • Koordinat -1,7142, 103,3418</p>
+                            </div>
+                            <span id="detail-badge" class="px-2.5 py-1 rounded-[2px] text-xs font-semibold bg-lumutLatar text-lumut border border-lumut/30">Aman</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 text-xs">
+                            <div class="bg-arsip border border-garis rounded-[2px] p-3">
+                                <div class="text-tintaRedup">Kelembapan Tanah</div>
+                                <div id="detail-lembap" class="text-lg font-bold text-tinta mt-0.5">58%</div>
+                                <div class="text-[11px] text-tintaRedup mt-0.5">Waspada jika &lt; 40%</div>
+                            </div>
+                            <div class="bg-arsip border border-garis rounded-[2px] p-3">
+                                <div class="text-tintaRedup">Suhu Udara / Permukaan</div>
+                                <div id="detail-suhu" class="text-lg font-bold text-tinta mt-0.5">29,4 °C</div>
+                                <div class="text-[11px] text-tintaRedup mt-0.5">Pembacaan sensor lokal</div>
+                            </div>
+                            <div class="bg-arsip border border-garis rounded-[2px] p-3">
+                                <div class="text-tintaRedup">Indeks Asap / Partikulat</div>
+                                <div id="detail-asap" class="text-lg font-bold text-tinta mt-0.5">18 µg/m³</div>
+                                <div class="text-[11px] text-tintaRedup mt-0.5">Waspada jika &gt; 50 µg/m³</div>
+                            </div>
+                            <div class="bg-arsip border border-garis rounded-[2px] p-3">
+                                <div class="text-tintaRedup">Pemantauan Satelit Makro</div>
+                                <div id="detail-satelit" class="text-sm font-bold text-lumut mt-1">Tutupan Utuh</div>
+                                <div class="text-[11px] text-tintaRedup mt-0.5">Citra tutupan &amp; titik panas</div>
+                            </div>
+                        </div>
+
+                        <div class="bg-arsip border border-garis rounded-[2px] p-3 text-xs leading-relaxed">
+                            <div class="font-semibold text-tinta mb-1">Catatan Pos Lapangan:</div>
+                            <p id="detail-catatan" class="text-tintaRedup">
+                                Kelembapan gambut berada pada kisaran aman. Patroli Masyarakat Peduli Api (MPA) melakukan pengecekan jalur akses secara berkala.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-garis flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs text-tintaRedup">Temuan atau verifikasi pos ini:</span>
+                        <button type="button" onclick="arahkanKePelaporanPosAktif()" class="px-3 py-2 rounded-[2px] bg-cemara hover:bg-lumut text-white text-xs font-semibold cursor-pointer">
+                            Catat di Log Verifikasi
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grafik Tren Kelembapan & Suhu 24 Jam (SVG Murni) -->
+            <div class="bg-kapur border border-garis rounded-[2px] p-4 sm:p-5 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-garis pb-2.5">
+                    <div>
+                        <h3 class="text-base font-bold text-cemara">Grafik Tren Kelembapan Tanah &amp; Suhu 24 Jam</h3>
+                        <p id="judul-grafik-pos" class="text-xs text-tintaRedup">Menampilkan pola harian pada POS-02 (Blok Gambut) sesuai skenario aktif</p>
+                    </div>
+                    <div class="flex items-center gap-4 text-xs">
+                        <span class="flex items-center gap-1.5 font-medium text-lumut">
+                            <span class="w-3 h-0.5 bg-lumut inline-block"></span> Kelembapan Tanah (%)
+                        </span>
+                        <span class="flex items-center gap-1.5 font-medium text-terakota">
+                            <span class="w-3 h-0.5 bg-terakota inline-block"></span> Suhu (°C)
+                        </span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <svg id="grafik-tren-svg" viewBox="0 0 760 210" class="w-full min-w-[540px] h-auto bg-arsip/60 border border-garis rounded-[2px]" role="img" aria-label="Grafik tren kelembapan tanah dan suhu 24 jam">
+                        <!-- Diisi oleh JavaScript -->
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Tabel Pos Sensor -->
+            <div class="bg-kapur border border-garis rounded-[2px] overflow-hidden">
+                <div class="px-4 py-3 bg-kertasTua border-b border-garis">
+                    <h3 class="text-base font-bold text-cemara">Daftar Pos Pemantauan Makro &amp; Sensor Mikro</h3>
+                    <p class="text-xs text-tintaRedup">Rekap pembacaan sensor tapak dan status tutupan hutan per pos</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs sm:text-sm">
+                        <thead class="bg-arsip text-tinta font-semibold">
+                            <tr>
+                                <th class="py-2.5 px-4">Pos</th>
+                                <th class="py-2.5 px-4">Kawasan / Blok</th>
+                                <th class="py-2.5 px-4">Kelembapan</th>
+                                <th class="py-2.5 px-4">Suhu</th>
+                                <th class="py-2.5 px-4">Indeks Asap</th>
+                                <th class="py-2.5 px-4">Satelit</th>
+                                <th class="py-2.5 px-4">Status</th>
+                                <th class="py-2.5 px-4 text-right">Pilih</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-pos-body" class="divide-y divide-stone-300/70 bg-kapur">
+                            <!-- Diisi oleh JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- BAGIAN 2: PROTOKOL RESPONS BERTINGKAT & LOG VERIFIKASI MPA           -->
+        <!-- =================================================================== -->
+        <section id="bagian-2" class="hidden space-y-6">
+
+            <!-- 3 Tingkat Protokol Respons -->
+            <div class="bg-kapur border border-garis rounded-[2px] p-5 space-y-4">
+                <div class="border-b border-garis pb-2.5">
+                    <h2 class="text-lg font-bold text-cemara">Protokol Respons Bertingkat Berbasis Verifikasi</h2>
+                    <p class="text-xs sm:text-sm text-tintaRedup">
+                        Menghubungkan data pemantauan dengan tindakan yang proporsional agar tidak terjadi respons berlebihan maupun keterlambatan penanganan.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+                    <div class="bg-arsip border border-garis rounded-[2px] p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-lumut">Level 1: Pantau Rutin</span>
+                            <span class="px-2 py-0.5 rounded-[2px] text-[11px] font-semibold bg-lumutLatar text-lumut border border-lumut/30">Normal</span>
+                        </div>
+                        <p class="text-tintaRedup leading-relaxed">
+                            Kelembapan tanah/gambut terjaga, tidak ada anomali asap atau bukaan hutan mencurigakan.
+                        </p>
+                        <ul class="list-disc list-inside text-xs text-tinta space-y-1 pt-1 border-t border-garis">
+                            <li>Pencatatan data berkala satelit &amp; sensor.</li>
+                            <li>Patroli preventif rutin dan edukasi warga/pelajar.</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-arsip border border-oker/50 rounded-[2px] p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-oker">Level 2: Siaga &amp; Cek Lapangan</span>
+                            <span class="px-2 py-0.5 rounded-[2px] text-[11px] font-semibold bg-okerLatar text-oker border border-oker/40">Waspada</span>
+                        </div>
+                        <p class="text-tintaRedup leading-relaxed">
+                            Terdeteksi penurunan kelembapan signifikan, laporan pembukaan lahan, atau indikasi awal yang perlu dipastikan.
+                        </p>
+                        <ul class="list-disc list-inside text-xs text-tinta space-y-1 pt-1 border-t border-garis">
+                            <li>Penugasan anggota MPA &amp; petugas verifikasi lokasi.</li>
+                            <li>Peringatan larangan membakar lahan kepada warga sekitar.</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-arsip border border-terakota/50 rounded-[2px] p-4 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-terakota">Level 3: Tanggap Darurat Awal</span>
+                            <span class="px-2 py-0.5 rounded-[2px] text-[11px] font-semibold bg-terakotaLatar text-terakota border border-terakota/40">Darurat Awal</span>
+                        </div>
+                        <p class="text-tintaRedup leading-relaxed">
+                            Verifikasi lapangan memastikan adanya titik api/asap aktif atau pelanggaran berat yang berisiko meluas.
+                        </p>
+                        <ul class="list-disc list-inside text-xs text-tinta space-y-1 pt-1 border-t border-garis">
+                            <li>Penanganan awal di tapak oleh tim &amp; MPA terlatih.</li>
+                            <li>Eskalasi cepat ke unit pengendalian kebakaran &amp; instansi berwenang.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Log Verifikasi MPA & Formulir Lapor Indikasi Dini -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="bg-kapur border border-garis rounded-[2px] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-base font-bold text-cemara">Log Verifikasi Peringatan &amp; Laporan Lapangan</h3>
+                            <p class="text-xs text-tintaRedup">Mencatat sumber pemicu, waktu pengecekan, dan hasil verifikasi MPA/petugas</p>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs">
+                            <span class="px-2 py-0.5 rounded-[2px] bg-okerLatar text-oker border border-oker/40 font-semibold">
+                                Menunggu Cek: <span id="jml-menunggu-log">2</span>
+                            </span>
+                            <span class="px-2 py-0.5 rounded-[2px] bg-lumutLatar text-lumut border border-lumut/30 font-semibold">
+                                Tercatat: <span id="jml-selesai-log">1</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div id="wadah-log-verifikasi" class="space-y-3">
+                        <!-- Diisi oleh JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Formulir Lapor Indikasi Dini -->
+                <div class="lg:col-span-5">
+                    <div class="bg-kapur border border-garis rounded-[2px] overflow-hidden">
+                        <div class="px-4 py-3 bg-cemara text-white border-b border-kayu">
+                            <h3 class="text-base font-bold">Lapor Indikasi Dini (Warga &amp; Pelajar)</h3>
+                            <p class="text-xs text-stone-200 mt-0.5">Laporan masuk ke antrean verifikasi sebelum ditetapkan status tindak lanjutnya</p>
+                        </div>
+
+                        <form id="form-lapor-dini" onsubmit="tambahLaporanDini(event)" class="p-4 space-y-3.5 text-xs sm:text-sm">
+                            <div>
+                                <label for="pilih-pos-lapor" class="block font-semibold text-tinta mb-1">Pos / Blok Terdekat</label>
+                                <select id="pilih-pos-lapor" class="w-full rounded-[2px] border border-garis bg-arsip px-3 py-2 text-tinta">
+                                    <option value="POS-01 — Blok Hutan Lindung (Utara)">POS-01 — Blok Hutan Lindung (Utara)</option>
+                                    <option value="POS-02 — Blok Gambut (Timur)" selected>POS-02 — Blok Gambut (Timur)</option>
+                                    <option value="POS-03 — Zona Penyangga (Selatan)">POS-03 — Zona Penyangga (Selatan)</option>
+                                    <option value="POS-04 — Sempadan Sungai (Barat)">POS-04 — Sempadan Sungai (Barat)</option>
+                                    <option value="POS-05 — Jalur Patroli (Tengah)">POS-05 — Jalur Patroli (Tengah)</option>
+                                </select>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="pilih-sumber-pemicu" class="block font-semibold text-tinta mb-1">Jenis / Sumber Pemicu</label>
+                                    <select id="pilih-sumber-pemicu" class="w-full rounded-[2px] border border-garis bg-arsip px-3 py-2 text-tinta">
+                                        <option value="Indikasi Asap / Titik Api">Indikasi Asap / Titik Api</option>
+                                        <option value="Pembukaan Lahan / Penebangan">Pembukaan Lahan / Penebangan</option>
+                                        <option value="Gambut Kering / Kanal Menurun">Gambut Kering / Kanal Menurun</option>
+                                        <option value="Pemeriksaan Sensor / Pos">Pemeriksaan Sensor / Pos</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="pilih-unsur-pelapor" class="block font-semibold text-tinta mb-1">Unsur Pelapor</label>
+                                    <select id="pilih-unsur-pelapor" class="w-full rounded-[2px] border border-garis bg-arsip px-3 py-2 text-tinta">
+                                        <option value="Warga Masyarakat">Warga Masyarakat</option>
+                                        <option value="Masyarakat Peduli Api (MPA)">Masyarakat Peduli Api (MPA)</option>
+                                        <option value="Pelajar / Pemuda Relawan">Pelajar / Pemuda Relawan</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="teks-uraian-lapor" class="block font-semibold text-tinta mb-1">Catatan Temuan Lapangan</label>
+                                <textarea id="teks-uraian-lapor" rows="3" required placeholder="Cantumkan patok/arah lokasi, kondisi cuaca/angin, atau ciri temuan secara ringkas..." class="w-full rounded-[2px] border border-garis bg-arsip px-3 py-2 text-tinta"></textarea>
+                            </div>
+
+                            <button type="submit" class="w-full py-2.5 px-4 rounded-[2px] bg-cemara hover:bg-lumut text-white font-semibold text-xs sm:text-sm cursor-pointer">
+                                Kirim Laporan ke Log Verifikasi
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- BAGIAN 3: EDUKASI & KALKULATOR RISIKO KARHUTLA                      -->
+        <!-- =================================================================== -->
+        <section id="bagian-3" class="hidden space-y-6">
+
+            <!-- Kalkulator 4 Faktor Risiko -->
+            <div class="bg-kapur border border-garis rounded-[2px] p-5 space-y-5">
+                <div class="border-b border-garis pb-3">
+                    <h2 class="text-lg font-bold text-cemara">Kalkulator Penilaian Risiko Karhutla (4 Faktor)</h2>
+                    <p class="text-xs sm:text-sm text-tintaRedup mt-0.5">
+                        Sesuaikan 4 faktor kondisi lapangan berikut untuk melihat tingkat kerawanan dan rekomendasi tindakan pencegahan.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+                        <div>
+                            <label for="faktor-hth" class="block font-semibold text-tinta mb-1">1. Hari Tanpa Hujan (HTH)</label>
+                            <select id="faktor-hth" onchange="hitungRisiko()" class="w-full rounded-[2px] border border-garis bg-arsip px-3 py-2 text-tinta">
+                                <option value="1">1 – 3 hari (Baru turun hujan)</option>
+                                <option value="2" selected>4 – 10 hari (Mulai mengering)</option>
+                                <option value="3">11 – 20 hari (Kering menengah)</option>
+                                <option value="4">&gt; 20 hari (Kemarau panjang)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="faktor-kelembapan" class="block font-semibold text-tinta mb-1">2. Kelembapan Tanah / Gambut</label>
+                            <select id="faktor-kelembapan" onchange="hitungRisiko()" class="w-full rounded-[2px] border border-garis bg-arsip px-3 py-2 text-tinta">
+                                <option value="1">Lembap (&gt; 55%)</option>
+                                <option value="2" selected>Sedang (35% – 55%)</option>
+                                <option value="4">Kering (&lt; 35% / gambut surut)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="faktor-serasah" class="block font-semibold text-tinta mb-1">3. Bahan Bakar Serasah &amp; Semak</label>
+                            <select id="faktor-serasah" onchange="hitungRisiko()" class="w-full rounded-[2px] border border-garis bg-arsip px-3 py-2 text-tinta">
+                                <option value="1">Rendah (Lahan bersih/terkelola)</option>
+                                <option value="2" selected>Sedang (Serasah &amp; ranting cukup)</option>
+                                <option value="3">Tinggi (Serasah &amp; gulma kering tebal)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="faktor-lahan" class="block font-semibold text-tinta mb-1">4. Aktivitas Pembukaan / Olah Lahan</label>
+                            <select id="faktor-lahan" onchange="hitungRisiko()" class="w-full rounded-[2px] border border-garis bg-arsip px-3 py-2 text-tinta">
+                                <option value="1">Tidak ada aktivitas pembukaan</option>
+                                <option value="2" selected>Pembersihan manual/mekanis terbatas</option>
+                                <option value="4">Ada aktivitas/rencana penggunaan api</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Hasil Penilaian Risiko -->
+                    <div id="panel-hasil-risiko" class="lg:col-span-5 rounded-[2px] border border-oker/60 bg-okerLatar/80 p-4 space-y-2.5 text-xs sm:text-sm">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-tintaRedup">Tingkat Kerawanan</span>
+                            <span id="badge-hasil-risiko" class="px-2.5 py-0.5 rounded-[2px] text-xs font-bold bg-oker text-white">SEDANG (Skor 7/15)</span>
+                        </div>
+                        <p id="deskripsi-hasil-risiko" class="text-tinta leading-relaxed">
+                            Kondisi lahan mulai mengering. Perlu peningkatan kewaspadaan pada zona penyangga, batas lahan garapan, dan areal gambut.
+                        </p>
+                        <ul id="daftar-rekomendasi-risiko" class="list-disc list-inside text-xs text-tinta space-y-1 pt-2 border-t border-oker/30">
+                            <li>Hindari pembakaran sisa tebasan, ranting, atau sampah di sekitar kawasan.</li>
+                            <li>Cek kondisi saluran air dan jalur batas secara rutin.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 Panduan Inti Edukasi -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <article class="bg-kapur border border-garis rounded-[2px] p-5 space-y-2.5">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-kayu">Edukasi 01</div>
+                    <h3 class="text-base font-bold text-cemara">Pembukaan Lahan Tanpa Bakar (PLTB)</h3>
+                    <p class="text-xs sm:text-sm text-tintaRedup leading-relaxed">
+                        Penggunaan api untuk membuka atau membersihkan lahan berisiko memicu kebakaran tak terkendali serta menurunkan kesuburan dan bahan organik tanah. Pendekatan PLTB mendorong pengolahan lahan secara mekanis/manual bertahap, pencacahan sisa biomassa menjadi mulsa, dan pengomposan sesuai ketentuan yang berlaku.
+                    </p>
+                </article>
+
+                <article class="bg-kapur border border-garis rounded-[2px] p-5 space-y-2.5">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-kayu">Edukasi 02</div>
+                    <h3 class="text-base font-bold text-cemara">Pembuatan Sekat Bakar &amp; Tata Air</h3>
+                    <p class="text-xs sm:text-sm text-tintaRedup leading-relaxed">
+                        Di batas antara lahan masyarakat dan hutan atau gambut, pembuatan sekat bakar yang bebas bahan bakar kering berfungsi menahan perambatan api permukaan. Pada lahan gambut, menjaga tinggi muka air melalui penyekatan kanal atau parit membantu mempertahankan kelembapan tanah lebih lama saat kemarau.
+                    </p>
+                </article>
+
+                <article class="bg-kapur border border-garis rounded-[2px] p-5 space-y-2.5">
+                    <div class="text-xs font-semibold uppercase tracking-wider text-kayu">Edukasi 03</div>
+                    <h3 class="text-base font-bold text-cemara">Literasi Data Pelajar &amp; Generasi Muda</h3>
+                    <p class="text-xs sm:text-sm text-tintaRedup leading-relaxed">
+                        Pelajar dan generasi muda dapat berperan melalui literasi informasi lingkungan: menyusun ringkasan data titik rawan dan peringatan musim kering menjadi infografis atau papan informasi sederhana, serta mendukung kegiatan penyadartahuan bersama warga dan MPA tanpa melampaui batas kewenangan lapangan.
+                    </p>
+                </article>
+            </div>
+
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- BAGIAN 4: REKAP PERIODIK & KETERBATASAN SISTEM                      -->
+        <!-- =================================================================== -->
+        <section id="bagian-4" class="hidden space-y-6">
+
+            <!-- Ringkasan Statistik Periodik -->
+            <div class="bg-kapur border border-garis rounded-[2px] p-5 space-y-4">
+                <div class="border-b border-garis pb-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg font-bold text-cemara">Rekap Periodik Pemantauan &amp; Verifikasi (Periode 30 Hari)</h2>
+                        <p class="text-xs text-tintaRedup">Ikhtisar ringkas aktivitas pemantauan makro, pembacaan sensor tapak, dan tindak lanjut verifikasi</p>
+                    </div>
+                    <span class="text-xs font-mono text-kayu">ACUAN REKAP BULANAN</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                    <div class="bg-arsip border border-garis rounded-[2px] p-3.5">
+                        <div class="text-tintaRedup">Siklus Pemantauan Tutupan</div>
+                        <div class="text-lg font-bold text-cemara mt-1">30 Siklus Harian</div>
+                        <div class="text-tintaRedup mt-0.5">Pemantauan blok &amp; batas kawasan</div>
+                    </div>
+                    <div class="bg-arsip border border-garis rounded-[2px] p-3.5">
+                        <div class="text-tintaRedup">Total Peringatan &amp; Laporan</div>
+                        <div id="rekap-total-log" class="text-lg font-bold text-cemara mt-1">3 Tiket</div>
+                        <div class="text-tintaRedup mt-0.5">Termasuk laporan warga &amp; sensor</div>
+                    </div>
+                    <div class="bg-arsip border border-garis rounded-[2px] p-3.5">
+                        <div class="text-tintaRedup">Klarifikasi Alarm Palsu</div>
+                        <div id="rekap-alarm-palsu" class="text-lg font-bold text-oker mt-1">1 Tiket</div>
+                        <div class="text-tintaRedup mt-0.5">Tersaring lewat verifikasi lapangan</div>
+                    </div>
+                    <div class="bg-arsip border border-garis rounded-[2px] p-3.5">
+                        <div class="text-tintaRedup">Kasus Tervalidasi &amp; Ditindaklanjuti</div>
+                        <div id="rekap-tervalidasi" class="text-lg font-bold text-lumut mt-1">0 Tiket</div>
+                        <div class="text-tintaRedup mt-0.5">Koordinasi MPA &amp; petugas</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Catatan Jujur Keterbatasan Sistem -->
+            <div class="bg-kapur border border-garis rounded-[2px] p-5 space-y-4">
+                <div class="border-b border-garis pb-2.5">
+                    <h2 class="text-lg font-bold text-cemara">Catatan Keterbatasan &amp; Prasyarat Operasional Sistem</h2>
+                    <p class="text-xs sm:text-sm text-tintaRedup">
+                        Penerapan teknologi pemantauan di kawasan hutan dan lahan memiliki batas teknis serta sosial yang harus diperhitungkan sejak awal.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                    <div class="bg-arsip border border-garis rounded-[2px] p-4 space-y-1.5">
+                        <h3 class="font-bold text-cemara">1. Cakupan Sensor Terbatas pada Zona Rawan</h3>
+                        <p class="text-tintaRedup leading-relaxed">
+                            Sensor kelembapan tanah, suhu, dan asap tidak dipasang merata di seluruh luas hutan, melainkan diprioritaskan pada titik rawan seperti gambut kering, zona penyangga, dan jalur akses berisiko.
+                        </p>
+                    </div>
+
+                    <div class="bg-arsip border border-garis rounded-[2px] p-4 space-y-1.5">
+                        <h3 class="font-bold text-cemara">2. Ketergantungan Daya (Panel Surya) &amp; Sinyal</h3>
+                        <p class="text-tintaRedup leading-relaxed">
+                            Perangkat lapangan di kawasan terpencil bergantung pada suplai daya baterai/panel surya dan jaringan komunikasi yang dapat terganggu cuaca ekstrem, tutupan kanopi rapat, atau gangguan fisik.
+                        </p>
+                    </div>
+
+                    <div class="bg-arsip border border-garis rounded-[2px] p-4 space-y-1.5">
+                        <h3 class="font-bold text-cemara">3. Pemeliharaan Berkala &amp; Keamanan Perangkat</h3>
+                        <p class="text-tintaRedup leading-relaxed">
+                            Sensor memerlukan kalibrasi, pembersihan dari debu/serasah, serta pemeriksaan rutin agar akurasi pembacaan tetap terjaga dan perangkat tidak mudah rusak atau hilang di lapangan.
+                        </p>
+                    </div>
+
+                    <div class="bg-arsip border border-garis rounded-[2px] p-4 space-y-1.5">
+                        <h3 class="font-bold text-cemara">4. Kebutuhan Verifikasi Manusia</h3>
+                        <p class="text-tintaRedup leading-relaxed">
+                            Data sensor maupun citra tidak menggantikan penilaian manusia. Verifikasi oleh petugas dan MPA tetap diperlukan untuk memastikan kondisi nyata di lapangan, membedakan alarm palsu, dan menentukan tindakan tepat.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer Bersih Tanpa Identitas -->
+    <footer class="bg-kapur border-t border-garis mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-tintaRedup">
+            <p>Sistem Informasi &amp; Pemantauan Hutan Tapak — Purwarupa Pendukung Gagasan Pencegahan Deforestasi dan Karhutla.</p>
+            <p>Mode Simulasi Klien • Tanpa Identitas Penulis/Instansi</p>
+        </div>
+    </footer>
+
+    <!-- Notifikasi Status -->
+    <div id="kotak-notifikasi" class="hidden fixed bottom-4 right-4 z-50 bg-cemara text-white text-xs px-4 py-2.5 rounded-[2px] border border-kayu">
+        <span id="teks-notifikasi">Status diperbarui.</span>
+    </div>
+
+    <script>
+        // Data 5 Pos Pemantauan
+        const dataPosAwal = [
+            {
+                kode: 'POS-01',
+                nama: 'Pos Utara — Blok Hutan Lindung',
+                blokSingkat: 'Hutan Lindung (Utara)',
+                tipe: 'Hutan Lindung Rapat',
+                koordinat: '-1,6820, 103,3012',
+                x: 296, y: 102,
+                lembap: 74,
+                suhu: 26.8,
+                asap: 12,
+                satelit: 'Tutupan Utuh',
+                status: 'Aman',
+                catatan: 'Tutupan kanopi rapat dan kelembapan tanah terjaga. Tidak terdeteksi bukaan lahan baru.',
+                trenLembap: [75, 75, 74, 73, 72, 74, 75],
+                trenSuhu: [24.5, 24.0, 25.2, 27.1, 28.0, 26.8, 25.4]
+            },
+            {
+                kode: 'POS-02',
+                nama: 'Pos Timur — Blok Gambut',
+                blokSingkat: 'Blok Gambut (Timur)',
+                tipe: 'Lahan Gambut Sekunder',
+                koordinat: '-1,7142, 103,3418',
+                x: 540, y: 225,
+                lembap: 58,
+                suhu: 29.4,
+                asap: 18,
+                satelit: 'Tutupan Utuh',
+                status: 'Aman',
+                catatan: 'Kelembapan gambut berada pada kisaran aman. Patroli MPA memantau jalur akses dan tinggi air parit secara berkala.',
+                trenLembap: [62, 61, 59, 56, 55, 58, 60],
+                trenSuhu: [26.0, 25.5, 27.4, 29.8, 30.6, 29.4, 27.2]
+            },
+            {
+                kode: 'POS-03',
+                nama: 'Pos Selatan — Zona Penyangga',
+                blokSingkat: 'Zona Penyangga (Selatan)',
+                tipe: 'Batas Kebun & Penyangga',
+                koordinat: '-1,7410, 103,3125',
+                x: 330, y: 315,
+                lembap: 53,
+                suhu: 30.2,
+                asap: 21,
+                satelit: 'Pantau Batas',
+                status: 'Aman',
+                catatan: 'Berbatasan langsung dengan area garapan warga. Diperlukan komunikasi pencegahan pembakaran sisa tanaman.',
+                trenLembap: [56, 55, 54, 51, 50, 53, 55],
+                trenSuhu: [26.8, 26.2, 28.1, 30.5, 31.4, 30.2, 27.9]
+            },
+            {
+                kode: 'POS-04',
+                nama: 'Pos Barat — Sempadan Sungai',
+                blokSingkat: 'Sempadan Sungai (Barat)',
+                tipe: 'Sempadan Air / Riparian',
+                koordinat: '-1,7105, 103,2790',
+                x: 100, y: 215,
+                lembap: 78,
+                suhu: 26.4,
+                asap: 10,
+                satelit: 'Tutupan Utuh',
+                status: 'Aman',
+                catatan: 'Kelembapan tanah tinggi di sekitar aliran sungai.',
+                trenLembap: [79, 80, 79, 77, 76, 78, 79],
+                trenSuhu: [24.2, 23.8, 24.9, 26.6, 27.3, 26.4, 25.0]
+            },
+            {
+                kode: 'POS-05',
+                nama: 'Pos Tengah — Jalur Patroli',
+                blokSingkat: 'Jalur Patroli (Tengah)',
+                tipe: 'Hutan Sekunder & Jalur',
+                koordinat: '-1,7118, 103,3080',
+                x: 312, y: 210,
+                lembap: 63,
+                suhu: 28.5,
+                asap: 15,
+                satelit: 'Tutupan Utuh',
+                status: 'Aman',
+                catatan: 'Titik hubung jalur patroli MPA dan penerusan data stasiun sekitar.',
+                trenLembap: [65, 65, 64, 62, 61, 63, 64],
+                trenSuhu: [25.3, 24.8, 26.5, 28.9, 29.5, 28.5, 26.4]
+            }
+        ];
+
+        let daftarPos = JSON.parse(JSON.stringify(dataPosAwal));
+        let kodePosAktif = 'POS-02';
+        let skenarioAktif = 'normal';
+
+        // Log Verifikasi MPA & Laporan
+        let logVerifikasi = [
+            {
+                id: 'VER-204',
+                sumberPemicu: 'Laporan Warga Masyarakat',
+                pos: 'POS-03 — Zona Penyangga (Selatan)',
+                jenis: 'Pembukaan Lahan / Penebangan',
+                waktu: 'Hari ini, 14:15 WIB',
+                waktuCek: 'Menunggu jadwal cek lapangan',
+                uraian: 'Warga melaporkan pembersihan semak dan penebangan pohon kecil di dekat patok batas selatan.',
+                hasil: 'Menunggu Verifikasi'
+            },
+            {
+                id: 'VER-203',
+                sumberPemicu: 'Sensor Kelembapan POS-02',
+                pos: 'POS-02 — Blok Gambut (Timur)',
+                jenis: 'Gambut Kering / Kanal Menurun',
+                waktu: 'Hari ini, 11:30 WIB',
+                waktuCek: 'Sedang dicek MPA sektor timur',
+                uraian: 'Pembacaan kelembapan tanah gambut sempat turun di bawah 40% pada siang hari.',
+                hasil: 'Sedang Diverifikasi'
+            },
+            {
+                id: 'VER-202',
+                sumberPemicu: 'Sensor Asap POS-03',
+                pos: 'POS-03 — Zona Penyangga (Selatan)',
+                jenis: 'Indikasi Asap / Titik Api',
+                waktu: 'Kemarin, 16:10 WIB',
+                waktuCek: 'Selesai dicek 16:42 WIB',
+                uraian: 'Hasil pengecekan MPA: asap berasal dari pembakaran ranting kecil di luar batas dan sudah dipadamkan.',
+                hasil: 'Alarm Palsu'
+            }
+        ];
+
+        // Jam Sistem
+        function updateJam() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('jam-sistem').textContent = `${hh}:${mm}:${ss} WIB`;
+        }
+        setInterval(updateJam, 1000);
+        updateJam();
+
+        // Navigasi 4 Bagian
+        function bukaBagian(idBagian) {
+            const semuaBagian = ['bagian-1', 'bagian-2', 'bagian-3', 'bagian-4'];
+            semuaBagian.forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(idBagian).classList.remove('hidden');
+
+            const indeks = semuaBagian.indexOf(idBagian) + 1;
+            for (let i = 1; i <= 4; i++) {
+                const btn = document.getElementById(`btn-bagian-${i}`);
+                if (i === indeks) {
+                    btn.classList.remove('tab-nonaktif');
+                    btn.classList.add('tab-aktif');
+                } else {
+                    btn.classList.remove('tab-aktif');
+                    btn.classList.add('tab-nonaktif');
+                }
+            }
+
+            if (idBagian === 'bagian-4') {
+                perbaruiRekapPeriodik();
+            }
+        }
+
+        function warnaHexStatus(status) {
+            if (status === 'Indikasi Asap') return '#7a231d';
+            if (status === 'Waspada Kering') return '#8a5a14';
+            return '#2f5233';
+        }
+
+        function kelasBadgeStatus(status) {
+            if (status === 'Indikasi Asap') return 'bg-terakotaLatar text-terakota border border-terakota/40';
+            if (status === 'Waspada Kering') return 'bg-okerLatar text-oker border border-oker/40';
+            return 'bg-lumutLatar text-lumut border border-lumut/30';
+        }
+
+        // Render Peta SVG Pos Sensor
+        function renderPetaPos() {
+            const layer = document.getElementById('svg-layer-pos');
+            layer.innerHTML = '';
+
+            daftarPos.forEach(pos => {
+                const warna = warnaHexStatus(pos.status);
+                const aktif = pos.kode === kodePosAktif;
+
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                g.setAttribute('class', 'cursor-pointer');
+                g.onclick = () => pilihPos(pos.kode);
+
+                if (aktif) {
+                    const bingkai = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                    bingkai.setAttribute('x', pos.x - 13);
+                    bingkai.setAttribute('y', pos.y - 13);
+                    bingkai.setAttribute('width', '26');
+                    bingkai.setAttribute('height', '26');
+                    bingkai.setAttribute('rx', '2');
+                    bingkai.setAttribute('fill', 'none');
+                    bingkai.setAttribute('stroke', '#1d241f');
+                    bingkai.setAttribute('stroke-width', '2');
+                    g.appendChild(bingkai);
+                }
+
+                const penanda = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                penanda.setAttribute('cx', pos.x);
+                penanda.setAttribute('cy', pos.y);
+                penanda.setAttribute('r', '8.5');
+                penanda.setAttribute('fill', warna);
+                penanda.setAttribute('stroke', '#faf8f5');
+                penanda.setAttribute('stroke-width', '2');
+                g.appendChild(penanda);
+
+                const kotak = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                kotak.setAttribute('x', pos.x - 38);
+                kotak.setAttribute('y', pos.y + 12);
+                kotak.setAttribute('width', '76');
+                kotak.setAttribute('height', '17');
+                kotak.setAttribute('rx', '2');
+                kotak.setAttribute('fill', aktif ? '#243429' : '#faf8f5');
+                kotak.setAttribute('stroke', aktif ? '#243429' : '#c8c2b4');
+                kotak.setAttribute('stroke-width', '1');
+                g.appendChild(kotak);
+
+                const teks = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                teks.setAttribute('x', pos.x);
+                teks.setAttribute('y', pos.y + 23.5);
+                teks.setAttribute('text-anchor', 'middle');
+                teks.setAttribute('font-size', '9.5');
+                teks.setAttribute('font-weight', '600');
+                teks.setAttribute('fill', aktif ? '#ffffff' : '#1d241f');
+                teks.textContent = `${pos.kode} • ${pos.lembap}%`;
+                g.appendChild(teks);
+
+                layer.appendChild(g);
+            });
+        }
+
+        // Pilih Pos & Perbarui Detail + Grafik
+        function pilihPos(kode) {
+            kodePosAktif = kode;
+            const pos = daftarPos.find(item => item.kode === kode);
+            if (!pos) return;
+
+            document.getElementById('detail-kode').textContent = pos.kode;
+            document.getElementById('detail-nama').textContent = pos.nama;
+            document.getElementById('detail-tipe').textContent = `${pos.tipe} • Koordinat ${pos.koordinat}`;
+            document.getElementById('detail-lembap').textContent = `${pos.lembap}%`;
+            document.getElementById('detail-suhu').textContent = `${pos.suhu.toFixed(1).replace('.', ',')} °C`;
+            document.getElementById('detail-asap').textContent = `${pos.asap} µg/m³`;
+            document.getElementById('detail-satelit').textContent = pos.satelit;
+            document.getElementById('detail-catatan').textContent = pos.catatan;
+
+            const badge = document.getElementById('detail-badge');
+            badge.textContent = pos.status;
+            badge.className = `px-2.5 py-1 rounded-[2px] text-xs font-semibold ${kelasBadgeStatus(pos.status)}`;
+
+            renderPetaPos();
+            renderGrafikTren(pos);
+        }
+
+        // Render Tabel Pos
+        function renderTabelPos() {
+            const tbody = document.getElementById('tabel-pos-body');
+            tbody.innerHTML = '';
+
+            daftarPos.forEach(pos => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-arsip/60';
+                tr.innerHTML = `
+                    <td class="py-2.5 px-4 font-mono text-xs font-bold text-kayu">${pos.kode}</td>
+                    <td class="py-2.5 px-4 font-medium text-tinta">${pos.blokSingkat}</td>
+                    <td class="py-2.5 px-4 font-semibold text-tinta">${pos.lembap}%</td>
+                    <td class="py-2.5 px-4 text-tinta">${pos.suhu.toFixed(1).replace('.', ',')} °C</td>
+                    <td class="py-2.5 px-4 text-tinta">${pos.asap} µg/m³</td>
+                    <td class="py-2.5 px-4 text-tintaRedup">${pos.satelit}</td>
+                    <td class="py-2.5 px-4">
+                        <span class="px-2 py-0.5 rounded-[2px] text-xs font-semibold ${kelasBadgeStatus(pos.status)}">${pos.status}</span>
+                    </td>
+                    <td class="py-2.5 px-4 text-right">
+                        <button type="button" onclick="pilihPos('${pos.kode}')" class="text-xs font-semibold text-cemara hover:underline cursor-pointer">
+                            Tampilkan
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Render Grafik Tren 24 Jam (SVG Murni)
+        function renderGrafikTren(pos) {
+            const svg = document.getElementById('grafik-tren-svg');
+            svg.innerHTML = '';
+
+            document.getElementById('judul-grafik-pos').textContent =
+                `Pola 24 jam pada ${pos.kode} (${pos.blokSingkat}) — Kelembapan terkini ${pos.lembap}%, Suhu ${pos.suhu.toFixed(1).replace('.', ',')} °C`;
+
+            const jamLabel = ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00'];
+            const kiri = 46;
+            const kanan = 735;
+            const atas = 22;
+            const bawah = 176;
+            const lebarPlot = kanan - kiri;
+            const tinggiPlot = bawah - atas;
+
+            // Garis horizontal acuan (0, 25, 50, 75, 100)
+            [0, 25, 50, 75, 100].forEach(nilai => {
+                const y = bawah - (nilai / 100) * tinggiPlot;
+                const garis = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                garis.setAttribute('x1', kiri);
+                garis.setAttribute('y1', y);
+                garis.setAttribute('x2', kanan);
+                garis.setAttribute('y2', y);
+                garis.setAttribute('stroke', '#d5cfc2');
+                garis.setAttribute('stroke-width', '1');
+                garis.setAttribute('stroke-dasharray', nilai === 0 ? 'none' : '3,3');
+                svg.appendChild(garis);
+
+                const labelY = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                labelY.setAttribute('x', kiri - 8);
+                labelY.setAttribute('y', y + 3.5);
+                labelY.setAttribute('text-anchor', 'end');
+                labelY.setAttribute('font-size', '9.5');
+                labelY.setAttribute('fill', '#575249');
+                labelY.textContent = nilai;
+                svg.appendChild(labelY);
+            });
+
+            // Titik koordinat kelembapan (skala 0-100) dan suhu (skala 15-45 °C dipetakan ke 0-100)
+            const titikLembap = pos.trenLembap.map((val, idx) => {
+                const x = kiri + (idx / (jamLabel.length - 1)) * lebarPlot;
+                const y = bawah - (Math.max(0, Math.min(100, val)) / 100) * tinggiPlot;
+                return `${x},${y}`;
+            });
+
+            const titikSuhu = pos.trenSuhu.map((val, idx) => {
+                const x = kiri + (idx / (jamLabel.length - 1)) * lebarPlot;
+                const norm = ((val - 15) / (45 - 15)) * 100;
+                const y = bawah - (Math.max(0, Math.min(100, norm)) / 100) * tinggiPlot;
+                return `${x},${y}`;
+            });
+
+            // Label sumbu X
+            jamLabel.forEach((lbl, idx) => {
+                const x = kiri + (idx / (jamLabel.length - 1)) * lebarPlot;
+                const tx = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                tx.setAttribute('x', x);
+                tx.setAttribute('y', bawah + 18);
+                tx.setAttribute('text-anchor', 'middle');
+                tx.setAttribute('font-size', '9.5');
+                tx.setAttribute('fill', '#575249');
+                tx.textContent = lbl;
+                svg.appendChild(tx);
+            });
+
+            // Garis Kelembapan (#2f5233)
+            const polyLembap = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+            polyLembap.setAttribute('fill', 'none');
+            polyLembap.setAttribute('stroke', '#2f5233');
+            polyLembap.setAttribute('stroke-width', '2.2');
+            polyLembap.setAttribute('points', titikLembap.join(' '));
+            svg.appendChild(polyLembap);
+
+            // Garis Suhu (#7a231d)
+            const polySuhu = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+            polySuhu.setAttribute('fill', 'none');
+            polySuhu.setAttribute('stroke', '#7a231d');
+            polySuhu.setAttribute('stroke-width', '2');
+            polySuhu.setAttribute('stroke-dasharray', '5,3');
+            polySuhu.setAttribute('points', titikSuhu.join(' '));
+            svg.appendChild(polySuhu);
+
+            // Titik data kelembapan
+            pos.trenLembap.forEach((val, idx) => {
+                const x = kiri + (idx / (jamLabel.length - 1)) * lebarPlot;
+                const y = bawah - (Math.max(0, Math.min(100, val)) / 100) * tinggiPlot;
+                const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                c.setAttribute('cx', x);
+                c.setAttribute('cy', y);
+                c.setAttribute('r', '3.5');
+                c.setAttribute('fill', '#2f5233');
+                svg.appendChild(c);
+            });
+        }
+
+        // Terapkan Skenario (Normal / Kekeringan Ekstrem / Deteksi Asap & Titik Panas)
+        function terapkanSkenario(mode) {
+            skenarioAktif = mode;
+            daftarPos = JSON.parse(JSON.stringify(dataPosAwal));
+
+            const statusUtama = document.getElementById('status-kawasan-utama');
+            const substatus = document.getElementById('substatus-kawasan');
+            const logUtama = document.getElementById('pesan-log-utama');
+            const blokTimur = document.getElementById('svg-blok-timur');
+            const blokSelatan = document.getElementById('svg-blok-selatan');
+
+            if (mode === 'normal') {
+                blokTimur.setAttribute('fill', '#e2dfd3');
+                blokSelatan.setAttribute('fill', '#e8e2d5');
+
+                statusUtama.textContent = 'TERKENDALI (NORMAL)';
+                statusUtama.className = 'font-bold text-lumut text-sm';
+                substatus.textContent = 'Satelit Tutupan & 5 Pos Sensor Aktif';
+                logUtama.textContent = 'Pemantauan tutupan hutan dan kelembapan tanah/gambut dalam kondisi normal. Setiap peringatan diteruskan ke verifikasi lapangan sebelum penetapan tindakan.';
+
+                document.getElementById('kpi-tutupan-ket').textContent = 'Anomali bukaan: 0 titik baru';
+                document.getElementById('kpi-lembap').textContent = '64,2%';
+                document.getElementById('kpi-suhu-asap').textContent = '30,2 °C • 21 µg/m³';
+                document.getElementById('kpi-hotspot').textContent = '0 Titik • 5/5 Pos';
+
+                tampilkanNotifikasi('Skenario Kondisi Normal diterapkan.');
+            } else if (mode === 'kering') {
+                daftarPos[1].lembap = 27;
+                daftarPos[1].suhu = 34.6;
+                daftarPos[1].asap = 31;
+                daftarPos[1].status = 'Waspada Kering';
+                daftarPos[1].catatan = 'Kelembapan tanah gambut turun menjadi 27%. Perlu pengecekan kanal/parit dan peningkatan patroli preventif MPA.';
+                daftarPos[1].trenLembap = [42, 39, 35, 30, 27, 27, 29];
+                daftarPos[1].trenSuhu = [27.5, 27.0, 30.2, 33.8, 34.6, 33.1, 29.5];
+
+                daftarPos[2].lembap = 33;
+                daftarPos[2].suhu = 33.9;
+                daftarPos[2].asap = 28;
+                daftarPos[2].status = 'Waspada Kering';
+                daftarPos[2].catatan = 'Zona penyangga mengering akibat kemarau. Imbauan larangan membakar lahan diperkuat.';
+                daftarPos[2].trenLembap = [46, 44, 40, 36, 33, 33, 35];
+                daftarPos[2].trenSuhu = [27.0, 26.5, 29.6, 33.1, 33.9, 32.2, 29.0];
+
+                blokTimur.setAttribute('fill', '#f3e7d3');
+                blokSelatan.setAttribute('fill', '#f7efe1');
+
+                statusUtama.textContent = 'WASPADA KEKERINGAN (LEVEL 2)';
+                statusUtama.className = 'font-bold text-oker text-sm';
+                substatus.textContent = '2 Pos Masuk Status Waspada Kering';
+                logUtama.textContent = 'Kelembapan gambut dan zona penyangga menurun tajam. Protokol Siaga & Cek Lapangan (Level 2) diaktifkan untuk verifikasi MPA.';
+
+                document.getElementById('kpi-lembap').textContent = '48,8%';
+                document.getElementById('kpi-suhu-asap').textContent = '34,6 °C • 31 µg/m³';
+                document.getElementById('kpi-hotspot').textContent = '0 Titik • 5/5 Pos';
+
+                tambahEntriLog(
+                    'Sensor Kelembapan POS-02',
+                    'POS-02 — Blok Gambut (Timur)',
+                    'Gambut Kering / Kanal Menurun',
+                    'Kelembapan tanah gambut turun ke 27% dengan suhu 34,6 °C. Tiket verifikasi diteruskan ke regu MPA.'
+                );
+                tampilkanNotifikasi('Skenario Kekeringan Ekstrem aktif.');
+            } else if (mode === 'asap') {
+                daftarPos[1].lembap = 24;
+                daftarPos[1].suhu = 38.4;
+                daftarPos[1].asap = 136;
+                daftarPos[1].satelit = '1 Titik Panas';
+                daftarPos[1].status = 'Indikasi Asap';
+                daftarPos[1].catatan = 'Terdeteksi kenaikan indeks asap (136 µg/m³) dan 1 titik panas di sekitar POS-02. Memerlukan verifikasi cepat dan kesiapan penanganan awal.';
+                daftarPos[1].trenLembap = [36, 33, 29, 25, 24, 24, 26];
+                daftarPos[1].trenSuhu = [28.4, 28.0, 32.5, 37.2, 38.4, 35.8, 31.2];
+
+                daftarPos[2].lembap = 32;
+                daftarPos[2].suhu = 34.1;
+                daftarPos[2].asap = 45;
+                daftarPos[2].status = 'Waspada Kering';
+
+                blokTimur.setAttribute('fill', '#f3dcd9');
+                blokSelatan.setAttribute('fill', '#f3e7d3');
+
+                statusUtama.textContent = 'INDIKASI ASAP / SIAGA (LEVEL 2–3)';
+                statusUtama.className = 'font-bold text-terakota text-sm';
+                substatus.textContent = '1 Pos Indikasi Asap + 1 Titik Panas';
+                logUtama.textContent = 'Terdeteksi indikasi asap dan titik panas pada POS-02. Verifikasi lapangan segera dilakukan sebelum penetapan Tanggap Darurat Awal.';
+
+                document.getElementById('kpi-lembap').textContent = '46,5%';
+                document.getElementById('kpi-suhu-asap').textContent = '38,4 °C • 136 µg/m³';
+                document.getElementById('kpi-hotspot').textContent = '1 Titik • 5/5 Pos';
+
+                tambahEntriLog(
+                    'Sensor Asap & Satelit POS-02',
+                    'POS-02 — Blok Gambut (Timur)',
+                    'Indikasi Asap / Titik Api',
+                    'Indeks asap 136 µg/m³ terdeteksi bersamaan dengan 1 titik panas. Diperlukan verifikasi lapangan segera.'
+                );
+                tampilkanNotifikasi('Skenario Deteksi Asap & Titik Panas aktif.');
+            }
+
+            renderTabelPos();
+            pilihPos(kodePosAktif);
+        }
+
+        // Log Verifikasi MPA
+        function tambahEntriLog(sumberPemicu, pos, jenis, uraian) {
+            const nomor = 205 + logVerifikasi.length;
+            logVerifikasi.unshift({
+                id: `VER-${nomor}`,
+                sumberPemicu,
+                pos,
+                jenis,
+                waktu: 'Baru saja',
+                waktuCek: 'Menunggu verifikasi lapangan',
+                uraian,
+                hasil: 'Menunggu Verifikasi'
+            });
+            renderLogVerifikasi();
+        }
+
+        function renderLogVerifikasi() {
+            const wadah = document.getElementById('wadah-log-verifikasi');
+            wadah.innerHTML = '';
+
+            let menunggu = 0;
+            let tercatat = 0;
+
+            logVerifikasi.forEach((item, idx) => {
+                const terbuka = item.hasil === 'Menunggu Verifikasi' || item.hasil === 'Sedang Diverifikasi';
+                if (terbuka) menunggu++;
+                else tercatat++;
+
+                let kelasHasil = 'bg-okerLatar text-oker border-oker/40';
+                if (item.hasil === 'Sedang Diverifikasi') kelasHasil = 'bg-kertasTua text-cemara border-kayu/50';
+                if (item.hasil === 'Tervalidasi Lapangan') kelasHasil = 'bg-terakotaLatar text-terakota border-terakota/40';
+                if (item.hasil === 'Terkendali') kelasHasil = 'bg-lumutLatar text-lumut border-lumut/30';
+                if (item.hasil === 'Alarm Palsu') kelasHasil = 'bg-stone-200 text-tintaRedup border-garis';
+
+                const kartu = document.createElement('div');
+                kartu.className = 'bg-kapur border border-garis rounded-[2px] p-4 space-y-2.5';
+                kartu.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div>
+                            <span class="font-mono font-bold text-cemara">${item.id}</span>
+                            <span class="text-tintaRedup mx-1">•</span>
+                            <span class="text-tintaRedup">Sumber: <strong>${item.sumberPemicu}</strong></span>
+                            <span class="text-tintaRedup mx-1">•</span>
+                            <span class="text-tintaRedup">${item.waktu}</span>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-[2px] border text-[11px] font-semibold ${kelasHasil}">${item.hasil}</span>
+                    </div>
+
+                    <div>
+                        <h4 class="text-sm font-bold text-tinta">${item.jenis} — <span class="font-medium text-kayu">${item.pos}</span></h4>
+                        <p class="text-xs text-tintaRedup mt-1 leading-relaxed">${item.uraian}</p>
+                        <p class="text-[11px] text-tintaRedup mt-1.5">Catatan pengecekan: <span class="font-medium text-tinta">${item.waktuCek}</span></p>
+                    </div>
+
+                    <div class="pt-2 border-t border-garis flex flex-wrap items-center justify-end gap-2 text-xs">
+                        ${terbuka ? `
+                            <button type="button" onclick="perbaruiHasilVerifikasi(${idx}, 'Sedang Diverifikasi')" class="px-2.5 py-1 rounded-[2px] border border-kayu bg-arsip hover:bg-kertasTua text-tinta font-medium cursor-pointer">
+                                Tugaskan MPA Cek
+                            </button>
+                            <button type="button" onclick="perbaruiHasilVerifikasi(${idx}, 'Tervalidasi Lapangan')" class="px-2.5 py-1 rounded-[2px] bg-terakota hover:bg-red-900 text-white font-medium cursor-pointer">
+                                Tervalidasi Lapangan
+                            </button>
+                            <button type="button" onclick="perbaruiHasilVerifikasi(${idx}, 'Terkendali')" class="px-2.5 py-1 rounded-[2px] bg-lumut hover:bg-cemara text-white font-medium cursor-pointer">
+                                Terkendali
+                            </button>
+                            <button type="button" onclick="perbaruiHasilVerifikasi(${idx}, 'Alarm Palsu')" class="px-2.5 py-1 rounded-[2px] border border-garis bg-kapur hover:bg-arsip text-tinta font-medium cursor-pointer">
+                                Alarm Palsu
+                            </button>
+                        ` : `
+                            <span class="text-[11px] text-tintaRedup">Hasil verifikasi telah dicatat ke log.</span>
+                        `}
+                    </div>
+                `;
+                wadah.appendChild(kartu);
+            });
+
+            document.getElementById('jml-menunggu-log').textContent = menunggu;
+            document.getElementById('jml-selesai-log').textContent = tercatat;
+            document.getElementById('badge-antrean').textContent = menunggu;
+            perbaruiRekapPeriodik();
+        }
+
+        function perbaruiHasilVerifikasi(idx, hasilBaru) {
+            const now = new Date();
+            const jamCek = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`;
+            logVerifikasi[idx].hasil = hasilBaru;
+            logVerifikasi[idx].waktuCek = `Diverifikasi pukul ${jamCek}`;
+            renderLogVerifikasi();
+            tampilkanNotifikasi(`Log ${logVerifikasi[idx].id} dicatat sebagai: ${hasilBaru}`);
+        }
+
+        function tambahLaporanDini(event) {
+            event.preventDefault();
+            const pos = document.getElementById('pilih-pos-lapor').value;
+            const jenis = document.getElementById('pilih-sumber-pemicu').value;
+            const unsur = document.getElementById('pilih-unsur-pelapor').value;
+            const uraian = document.getElementById('teks-uraian-lapor').value.trim();
+
+            if (!uraian) return;
+
+            tambahEntriLog(`Laporan ${unsur}`, pos, jenis, uraian);
+            document.getElementById('teks-uraian-lapor').value = '';
+            tampilkanNotifikasi('Laporan indikasi dini ditambahkan ke log verifikasi.');
+        }
+
+        function arahkanKePelaporanPosAktif() {
+            const pos = daftarPos.find(item => item.kode === kodePosAktif);
+            bukaBagian('bagian-2');
+            if (pos) {
+                const selectPos = document.getElementById('pilih-pos-lapor');
+                for (let i = 0; i < selectPos.options.length; i++) {
+                    if (selectPos.options[i].value.startsWith(pos.kode)) {
+                        selectPos.selectedIndex = i;
+                        break;
+                    }
+                }
+            }
+            document.getElementById('teks-uraian-lapor').focus();
+        }
+
+        // Kalkulator 4 Faktor Risiko
+        function hitungRisiko() {
+            const hth = parseInt(document.getElementById('faktor-hth').value, 10);
+            const lembap = parseInt(document.getElementById('faktor-kelembapan').value, 10);
+            const serasah = parseInt(document.getElementById('faktor-serasah').value, 10);
+            const lahan = parseInt(document.getElementById('faktor-lahan').value, 10);
+
+            const skor = hth + lembap + serasah + lahan; // Rentang 4 s.d. 15
+            const panel = document.getElementById('panel-hasil-risiko');
+            const badge = document.getElementById('badge-hasil-risiko');
+            const desk = document.getElementById('deskripsi-hasil-risiko');
+            const daftar = document.getElementById('daftar-rekomendasi-risiko');
+
+            if (skor <= 6) {
+                panel.className = 'lg:col-span-5 rounded-[2px] border border-lumut/50 bg-lumutLatar p-4 space-y-2.5 text-xs sm:text-sm';
+                badge.className = 'px-2.5 py-0.5 rounded-[2px] text-xs font-bold bg-lumut text-white';
+                badge.textContent = `RENDAH (Skor ${skor}/15)`;
+                desk.textContent = 'Kelembapan tanah cukup terjaga dan aktivitas berisiko rendah. Pertahankan pemantauan rutin dan pengelolaan lahan tanpa bakar.';
+                daftar.innerHTML = `
+                    <li>Pertahankan kebersihan jalur batas dari tumpukan serasah kering.</li>
+                    <li>Kelola sisa tanaman melalui pencacahan/mulsa atau pengomposan.</li>
+                `;
+            } else if (skor <= 10) {
+                panel.className = 'lg:col-span-5 rounded-[2px] border border-oker/60 bg-okerLatar/80 p-4 space-y-2.5 text-xs sm:text-sm';
+                badge.className = 'px-2.5 py-0.5 rounded-[2px] text-xs font-bold bg-oker text-white';
+                badge.textContent = `SEDANG (Skor ${skor}/15)`;
+                desk.textContent = 'Kondisi lahan mulai mengering. Perlu peningkatan kewaspadaan pada zona penyangga, batas lahan garapan, dan areal gambut.';
+                daftar.innerHTML = `
+                    <li>Hindari pembakaran sisa tebasan, ranting, atau sampah di sekitar kawasan.</li>
+                    <li>Cek kondisi saluran air dan jalur batas secara rutin.</li>
+                    <li>Laporkan segera bila terlihat asap atau pembukaan lahan mencurigakan.</li>
+                `;
+            } else {
+                panel.className = 'lg:col-span-5 rounded-[2px] border border-terakota/60 bg-terakotaLatar/85 p-4 space-y-2.5 text-xs sm:text-sm';
+                badge.className = 'px-2.5 py-0.5 rounded-[2px] text-xs font-bold bg-terakota text-white';
+                badge.textContent = `TINGGI (Skor ${skor}/15)`;
+                desk.textContent = 'Gabungan kekeringan, bahan bakar kering, atau aktivitas pembukaan berisiko tinggi meningkatkan peluang karhutla meluas.';
+                daftar.innerHTML = `
+                    <li>Hentikan seluruh penggunaan api terbuka di dekat kawasan dan lahan gambut.</li>
+                    <li>Tingkatkan patroli verifikasi bersama MPA dan petugas kawasan.</li>
+                    <li>Pastikan akses air dan sekat pembatas siap digunakan.</li>
+                `;
+            }
+        }
+
+        // Rekap Periodik Sinkron dengan Log Verifikasi
+        function perbaruiRekapPeriodik() {
+            const total = logVerifikasi.length;
+            const palsu = logVerifikasi.filter(x => x.hasil === 'Alarm Palsu').length;
+            const valid = logVerifikasi.filter(x => x.hasil === 'Tervalidasi Lapangan' || x.hasil === 'Terkendali').length;
+
+            document.getElementById('rekap-total-log').textContent = `${total} Tiket`;
+            document.getElementById('rekap-alarm-palsu').textContent = `${palsu} Tiket`;
+            document.getElementById('rekap-tervalidasi').textContent = `${valid} Tiket`;
+        }
+
+        // Notifikasi Singkat
+        let timerNotif;
+        function tampilkanNotifikasi(pesan) {
+            const kotak = document.getElementById('kotak-notifikasi');
+            document.getElementById('teks-notifikasi').textContent = pesan;
+            kotak.classList.remove('hidden');
+            clearTimeout(timerNotif);
+            timerNotif = setTimeout(() => {
+                kotak.classList.add('hidden');
+            }, 2800);
+        }
+
+        window.onload = function() {
+            renderTabelPos();
+            renderPetaPos();
+            pilihPos('POS-02');
+            renderLogVerifikasi();
+            hitungRisiko();
+            perbaruiRekapPeriodik();
+        };
+    </script>
+</body>
+</html>
